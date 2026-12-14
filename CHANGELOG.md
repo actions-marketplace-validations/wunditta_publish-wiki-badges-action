@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versions: [Semantic Vers
 
 ## [Unreleased]
 
+## [v1.3.0] - 2026-12-14
+
 ### Added
 
 - A `wiki.json` in the pages folder makes the action generate the wiki's `_Sidebar.md`: the pages in the order given, each with its headings up to a chosen level, optionally numbered, collapsible, with the page's file badge
