@@ -11,6 +11,7 @@ commit and push. Driven by environment variables (set by action.yml):
   INPUT_FIRST_RUN       "reverse": a wiki without any commit of this action is imported into the pages folder instead
                         (reverse_wiki.py); "publish" (default): it is replaced
   INPUT_BADGES          folder holding badges.json and the icon files; empty = no badge conversion
+A wiki.json in the pages folder makes the action generate the wiki's _Sidebar.md (sidebar.py).
   INPUT_COMMIT_MESSAGE  commit message in the wiki repository
   INPUT_WIKI_REPOSITORY "owner/repo" whose wiki receives the pages (default: GITHUB_REPOSITORY)
   GITHUB_REPOSITORY, GITHUB_SHA, GITHUB_OUTPUT  provided by GitHub Actions
@@ -156,6 +157,14 @@ def main():
         else:
             home.write_text("# Welcome to the %s wiki!\n" % repo.split("/")[-1], encoding="utf-8")
             print("No page and no README.md: a welcome page was generated as Home.md")
+
+    # the sidebar (wiki.json in the pages folder: generated; the file itself is no page)
+    wiki_json = clone / "wiki.json"
+    if wiki_json.is_file():
+        wiki_json.unlink()
+        r = subprocess.run([sys.executable, "-I", str(HERE / "sidebar.py"), str(clone), str((src / "wiki.json").resolve())], text=True)
+        if r.returncode != 0:
+            fail("Sidebar generation failed")
 
     # badges
     if badges:

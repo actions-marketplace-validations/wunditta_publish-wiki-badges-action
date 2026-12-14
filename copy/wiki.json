@@ -1,0 +1,9 @@
+{
+    "//": "Put this file into the pages folder (default docs) to let the action generate the wiki's sidebar.",
+    "//": "Keys starting with // are comments, trailing commas are tolerated.",
+    "sidebar_order": [],          "//": "File names w/o .md in wanted order, except Home (always first). Not listed: follow alphabetically.",
+    "sidebar_max_level": 3,       "//": "Headings up to this level (number of #) are included. 1 = the pages only.",
+    "sidebar_numbered": false,    "//": "1, 1.1, 1.1.1 in front of the entries in the sidebar (pages stay unchanged).",
+    "sidebar_collapsed": true,    "//": "Each page is a collapsible block with its outline: all closed at first (true) or open (false).",
+    "sidebar_badges": false,      "//": "false | \"only\" | \"both\": the page's file badge in place of / in front of the page title (needs the badge conversion)."
+}
