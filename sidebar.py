@@ -79,17 +79,17 @@ def numbering(entries):
 
 
 def page_block(page, title, entries, cfg, number):
-    """The Markdown of one page in the sidebar. The page line is HTML (a <summary> renders no Markdown); with badges the
-    Markdown link [page](page) stands there instead, which the badge conversion turns into the page's file badge."""
+    """The Markdown of one page in the sidebar. The page line is HTML (a <summary> renders no Markdown): a level-3 heading
+    with the link, as GitHub's own page list shows the pages bold and larger; with badges the Markdown link [page](page)
+    stands there, which the badge conversion turns into the page's file badge."""
     badges = cfg.get("sidebar_badges", False)
     numbered = cfg.get("sidebar_numbered") and number > 0             # Home carries no number
     prefix = ("%d. " % number) if numbered else ""
-    head = '<a href="%s"><b>%s</b></a>' % (page, title)
+    head = '<h3>%s<a href="%s">%s</a></h3>' % (prefix, page, title)   # a heading: bold and larger, GitHub's link colour
     if badges == "only":
-        head = "[%s](%s)" % (page, page)
+        head = "%s[%s](%s)" % (prefix, page, page)
     elif badges == "both":
-        head = "[%s](%s) %s" % (page, page, head)
-    head = prefix + head
+        head = '<h3>%s[%s](%s) <a href="%s">%s</a></h3>' % (prefix, page, page, page, title)
     if not entries:
         return [head, ""]
     nums = numbering(entries) if numbered else [""] * len(entries)
