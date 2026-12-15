@@ -20,7 +20,7 @@ You store the markdown files, which should be converted to the wiki into one fol
     * The wiki landing page on GitHub has to be "Home" (case sensitive). This page will be created from markdown files in the following order:<br>`Home.md` (any case) **>>** `Readme.md` (any case) **>>** First file in folder **>>** `Readme.md` in the repo root (any case) **>>** A dummy welcome page.
     * For all other files, their filenames become the page name.
     * All links are automatically converted to work on Github as intended (e.g. a link to a heading in another document in the same folder is normally written as `[text](file2.md#heading)`, which GitHub confusingly expects as `[text](../file2#heading)`).
-    * Links from the repo (e.g. a link from the repo README.md to the wiki) has to be written as `[text](../../wiki/<page w/o md>#anchor)` (e.g. to starting page Home: `../../wiki/Home`)
+    * Links from the repo (e.g. a link from the repo README.md to the wiki) has to be written as `[text](../../wiki/<page w/o md>#anchor)` (e.g. to starting page Home: `../../wiki/Home`). No automatic conversion is done for such links, as the action strictly does not write into the repo, except into the folder with the wiki files (only with mode `sync`).
 2. If configured it also converts certain "text tokens" (e.g. a variable type written as '[string]') into graphical badges (SVG), which replace the text tokens.
 
 ## Setup
@@ -83,7 +83,7 @@ You store the markdown files, which should be converted to the wiki into one fol
     
           - uses: wunditta/publish-wiki-badges-action@v1
             with:
-              mode: guard                              # overwrite / guard / sync, see the top of this file
+              mode: guard                              # overwrite / guard / sync
               path: docs                               # folder with the pages (default)
               force: ${{ inputs.force || false }}      # from the manual trigger; false on a push
               reverse: ${{ inputs.reverse || false }}  # from the manual trigger; false on a push
@@ -93,6 +93,28 @@ You store the markdown files, which should be converted to the wiki into one fol
 
 5. **Badges (optional):** See [**Badges**](#badges). If you want this feature remove comment mark `#` for line `badges: ...`.
 6. **First run:** You can either commit the markdown files to start the workflow or do it manually from the Actions tab ("Run workflow"). Note: As noted before, uncomment `first-run: reverse` if you want your current wiki to be the base, i.e. it is converted to markdown files in the specified folder. Otherwise, the **first run only** will overwrite the wiki, regardless of the mode.
+
+## Good to Know
+
+### Markdown Syntax
+
+* **Heading Anchors**: In GitHub each heading is also an anchor to which you can link. The anchor is all lower case, punctuations removed and spaces replaced with hyphens, e.g. the anchor for `# This ! is a Heading` is `this--is-a-heading`.
+  * For a quick way to add a link to a heading within the document you can use this key binding. Write the heading text, select it and press the keys ("Good to Know" selected becomes `[Good to Know](#good-to-know)`).
+    ```jsonc
+      { "keys": ["ctrl+alt+h"], "command": "insert_snippet", "args": {
+          "contents": "[${1:$SELECTION}](#${1/[^\\w\\- ]+|( )|([\\w\\-]+)/(?1-)(?2\\L$2\\E)/g})" },
+          "context": [
+              { "key": "selector", "operator": "equal", "operand": "text.html.markdown" },
+          ]
+      },
+    ```
+* **Manual Anchors**: The most compatible form of a manually placed anchor is `<a id="anchor"></a>` (placed at end of line with no text between tags).
+* **GitHub Inter-document Links**: Unfortunately GitHub does not recognize the standard way of linking to a document in the same folder (e.g. `[link text](document.md#anchor)`), which is supported by most other online viewers and also Sublime packages for local viewing. In GitHub the same link is `[link text](../document#anchor)`. Write the links in the standard way, the action will convert them for you.
+
+### Misc
+
+* The wiki's sidebar and footer are ordinary pages: `_Sidebar.md` and `_Footer.md` in the pages folder. The action can also generate the sidebar for you, see [**Sidebar**](#sidebar).
+* GitHub's wiki table of contents lists every heading of a page; keep the heading count in mind when writing - or let the generated sidebar cut the outline at a heading level of your choice.
 
 ## Resolving Conflicts
 
@@ -112,6 +134,34 @@ When a run fails, e.g. with mode `guard` and the wiki was changed online you can
 | `badges` | disabled | Folder holding `badges.json` and the icon files, e.g. `.github/wiki_badges`. Empty: no conversion, the pages are published as they are. |
 | `wiki-repository` | the current repository | `owner/repo` whose wiki receives the pages. See [**Publish to Other Repo**](#publish-to-other-repo). |
 | `token` | `${{ github.token }}` | Token to publish in into another repository's wiki. See [**Publish to Other Repo**](#publish-to-other-repo). |
+
+### Sidebar
+
+GitHub lists the wiki pages in the sidebar alphabetically, each with *every* section heading of the page - no way to order them, no way to shorten the outline.
+
+This action can generate the sidebar in a similar form as the default, i.e. all files with their headings as an indented list, with some additional options (Note: the original sidebar is still shown folded under entry "Pages", including the section search field). The action generates the sidebar (`_Sidebar.md`) on every publish, if there is a file `wiki.json` in the pages folder:
+
+```jsonc
+{
+    "sidebar_order": ["core", "statemachine", "dialog", "addons", "dev"],
+    "sidebar_max_level": 3,
+    "sidebar_numbered": false,
+    "sidebar_collapsed": true,
+    "sidebar_badges": false,
+}
+```
+
+| Key | Default | Description |
+|---|---|---|
+| `sidebar_order` | `[]` | The pages (file names without `.md`) in the order wanted. **Home** is always first; pages not listed follow alphabetically. |
+| `sidebar_max_level` | `3` | Only headings up to this level are included (`1`: the pages only). |
+| `sidebar_numbered` | `false` | `1`, `1.1`, `1.1.1` in front of the entries. The pages themselves stay as they are (numbering the headings would change their anchors). |
+| `sidebar_collapsed` | `true` | Each page is a collapsible block with its outline below: closed at first (`true`) or open (`false`). |
+| `sidebar_badges` | `false` | `"only"`: the page's file badge (see [Badges](#badges), type `file`) in place of the page title; `"both"`: badge and title. Needs the badge conversion with the page named in `colors_per_badge` > `file`, else the link stays as text. |
+
+* The title of a page in the sidebar is its first level-1 heading (the file name when it has none).
+* A `_Sidebar.md` of your own in the pages folder is published as it is and `wiki.json` is ignored for it.
+* `_Sidebar.md` is written into the wiki only, never into the pages folder (a reverse update does not bring it back either). `wiki.json` itself is not published.
 
 ### Publish to Other Repo
 
@@ -178,6 +228,7 @@ Basically text within squared brackets is treated as badge (including links). Al
 
 * A table column whose cells hold nothing but badges gets its header widened invisibly, so the column cannot squeeze the badges. This can be disabled by setting `tableMinWidth` to `false`.
 * The badge images are written to `<wiki>/badges/` (`dir`) and referenced relatively, so they work on the wiki without any external service. Badge text is measured with Verdana's metrics; the font list in `font` should therefore start with Verdana.
+* For an example you may check [Rubberduck TTS Framework](https://github.com/wunditta/rubberduck-tts-framework/wiki).
 
 ## Installation
 
@@ -274,12 +325,6 @@ Basically text within squared brackets is treated as badge (including links). Al
     }
 }
 ```
-
-# Good to know
-
-* The wiki's sidebar and footer are ordinary pages: `_Sidebar.md` and `_Footer.md` in the pages folder.
-* GitHub's wiki table of contents lists every heading of a page; keep the heading count in mind when writing.
-* Publishing into the wiki of *another* repository needs a token with write access there (`token` and `wiki-repository`).
 
 # License
 

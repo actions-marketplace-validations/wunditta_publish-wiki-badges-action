@@ -41,7 +41,7 @@ jobs:
 
       - uses: wunditta/publish-wiki-badges-action@v1
         with:
-          mode: guard                              # overwrite / guard / sync, see the top of this file
+          mode: guard                              # overwrite / guard / sync
           path: docs                               # folder with the pages (default)
           force: ${{ inputs.force || false }}      # from the manual trigger; false on a push
           reverse: ${{ inputs.reverse || false }}  # from the manual trigger; false on a push

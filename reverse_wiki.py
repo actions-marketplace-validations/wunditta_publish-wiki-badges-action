@@ -155,8 +155,9 @@ def home_target(src, workspace):
 
 def main():
     workspace = pathlib.Path(env("GITHUB_WORKSPACE") or ".").resolve()
-    src = workspace / env("INPUT_PATH", "docs")
-    src.mkdir(parents=True, exist_ok=True)                 # a first-run import may create the pages folder
+    src = workspace / env("INPUT_PATH", "wiki")
+    if not src.is_dir():
+        fail("The pages folder \"%s\" does not exist" % src)
     token = env("INPUT_TOKEN")
     repo = env("INPUT_WIKI_REPOSITORY") or env("GITHUB_REPOSITORY")
     message = env("INPUT_COMMIT_MESSAGE") or "Update wiki pages from online edits"
@@ -184,9 +185,12 @@ def main():
     elif home_kind in ("home", "page") and home_file.name != "Home.md":
         back = home_file.name
     changed = []
+    generated_sidebar = (src / "wiki.json").is_file() and not (src / "_Sidebar.md").is_file()
     for page in sorted(clone.rglob("*.md")):
         rel = page.relative_to(clone)
         if rel.parts[0] == badgedir or (wanted is not None and rel.stem not in wanted):
+            continue
+        if generated_sidebar and rel.as_posix() == "_Sidebar.md":   # generated from wiki.json: not a page of the folder
             continue
         text = rev.page(page.read_text(encoding="utf-8"))
         if back:
