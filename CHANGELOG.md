@@ -4,7 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versions: [Semantic Vers
 
 ## [Unreleased]
 
-## [v1.3.0] - 2026-12-15
+## [v1.3.0] - 2026-12-17
 
 ### Added
 
