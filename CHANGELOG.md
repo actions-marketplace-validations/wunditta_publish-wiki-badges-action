@@ -4,11 +4,11 @@ Format: [Keep a Changelog](https://keepachangelog.com), versions: [Semantic Vers
 
 ## [Unreleased]
 
-## [v1.3.0] - 2026-12-15
+## [v1.3.0] - 2026-12-17
 
 ### Added
 
-- A `wiki.json` in the pages folder makes the action generate the wiki's `_Sidebar.md`: the pages in the order given, each with its headings up to a chosen level, optionally numbered, collapsible, with the page's file badge
+- A `wiki.json` in the pages folder makes the action generate the wiki's `_Sidebar.md`: with possibility to specify the order of the pages, the headings listed only up to a chosen level, optionally numbered, and if shown collapsed or not.
 
 ## [v1.2.0] - 2026-12-07
 
